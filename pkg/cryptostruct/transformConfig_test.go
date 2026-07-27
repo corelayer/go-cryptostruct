@@ -15,3 +15,28 @@
  */
 
 package cryptostruct
+
+import (
+	"reflect"
+	"testing"
+)
+
+// TransformConfig links a plaintext type to its encrypted counterpart. A
+// plaintext type and its encrypted type must agree on both sides of the config.
+func TestTransformConfigPairsAreConsistent(t *testing.T) {
+	plain := plainSimple{}.GetTransformConfig()
+	secure := secureSimple{}.GetTransformConfig()
+
+	if reflect.TypeOf(plain.Decrypted) != reflect.TypeOf(secure.Decrypted) {
+		t.Errorf("Decrypted types differ: %T vs %T", plain.Decrypted, secure.Decrypted)
+	}
+	if reflect.TypeOf(plain.Encrypted) != reflect.TypeOf(secure.Encrypted) {
+		t.Errorf("Encrypted types differ: %T vs %T", plain.Encrypted, secure.Encrypted)
+	}
+	if _, ok := plain.Decrypted.(plainSimple); !ok {
+		t.Errorf("Decrypted = %T, want plainSimple", plain.Decrypted)
+	}
+	if _, ok := plain.Encrypted.(secureSimple); !ok {
+		t.Errorf("Encrypted = %T, want secureSimple", plain.Encrypted)
+	}
+}
